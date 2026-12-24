@@ -16,7 +16,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh repo sync ${{ github.repository }} \
-            --source legalize-dev/legalize-es \
-            --branch automation \
-            --force
+          # `gh repo sync --branch` only copies between branches with the same name,
+          # so point our `automation` at the upstream `main` commit directly.
+          SHA=$(gh api repos/legalize-dev/legalize-es/git/ref/heads/main --jq .object.sha)
+          echo "Upstream main: $SHA"
+          gh api -X PATCH "repos/${{ github.repository }}/git/refs/heads/automation" \
+            -f sha="$SHA" -F force=true --jq .object.sha
